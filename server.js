@@ -10,9 +10,10 @@ const http = require('http');
 const { Server } = require('socket.io'); 
 const bcrypt = require('bcrypt');
 const axios = require('axios'); 
+require('dotenv').config();
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 const saltRounds = 10;
 
 // ==========================================
@@ -53,10 +54,10 @@ const sendEmailNotification = async (recipientEmail, subject, message) => {
 // ==========================================
 const server = http.createServer(app); 
 const io = new Server(server, {
-    cors: { origin: "http://localhost:5173", methods: ["GET", "POST", "PUT", "DELETE"] }
+    cors: { origin: process.env.CORS_ORIGIN || "http://localhost:5173", methods: ["GET", "POST", "PUT", "DELETE"] }
 });
 
-app.use(cors());
+app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173" }));
 app.use(bodyParser.json());
 app.use((req, res, next) => { req.io = io; next(); });
 
@@ -65,11 +66,7 @@ if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 app.use('/uploads', express.static(uploadDir));
 
 const pool = new Pool({
-    user: 'postgres', 
-    host: 'localhost', 
-    database: 'jampa_db', 
-    password: '1234', 
-    port: 5432,
+    connectionString: process.env.DATABASE_URL,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 2000,
 });
